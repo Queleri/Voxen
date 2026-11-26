@@ -1,0 +1,9 @@
+import type {ButtonHTMLAttributes,ReactNode} from 'react';
+import {useEffect,useRef} from 'react';
+import {X} from 'lucide-react';
+export function Button({children,primary=false,className='',...props}:ButtonHTMLAttributes<HTMLButtonElement>&{primary?:boolean}){return <button className={`button ${primary?'primary':''} ${className}`} {...props}>{children}</button>}
+export function Status({children}:{children:ReactNode}){return <span className="status"><span className="status-dot"/>{children}</span>}
+export function Modal({title,onClose,children}:{title:string;onClose:()=>void;children:ReactNode}){
+ const panel=useRef<HTMLElement>(null),close=useRef(onClose);close.current=onClose;
+ useEffect(()=>{const previous=document.activeElement as HTMLElement|null;panel.current?.querySelector<HTMLButtonElement>('button')?.focus();const handler=(e:KeyboardEvent)=>{if(e.key==='Escape'){e.stopPropagation();close.current()}if(e.key==='Tab'){const items=Array.from(panel.current?.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex="0"]')??[]).filter(el=>el.getClientRects().length);const first=items[0],last=items.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}};document.addEventListener('keydown',handler,true);return()=>{document.removeEventListener('keydown',handler,true);previous?.focus()}},[]);
+ return <div className="modal-backdrop" onClick={onClose}><section ref={panel} role="dialog" aria-modal="true" aria-label={title} className="modal" onClick={e=>e.stopPropagation()}><header><h2>{title}</h2><Button aria-label="Закрыть" onClick={onClose}><X size={16}/></Button></header>{children}</section></div>}

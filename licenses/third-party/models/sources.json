@@ -1,0 +1,50 @@
+[
+  {
+    "name": "Qwen3-4B",
+    "url": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507/raw/main/LICENSE",
+    "bytes": 11343,
+    "ok": true
+  },
+  {
+    "name": "Qwen2.5-VL",
+    "url": "https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct/raw/main/LICENSE",
+    "ok": false,
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "name": "Qwen3-Embedding-card",
+    "url": "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B/raw/main/README.md",
+    "bytes": 17237,
+    "ok": true
+  },
+  {
+    "name": "Qwen3-Reranker",
+    "url": "https://huggingface.co/Qwen/Qwen3-Reranker-0.6B/raw/main/LICENSE",
+    "ok": false,
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "name": "Whisper",
+    "url": "https://raw.githubusercontent.com/openai/whisper/main/LICENSE",
+    "bytes": 1063,
+    "ok": true
+  },
+  {
+    "name": "faster-whisper",
+    "url": "https://raw.githubusercontent.com/SYSTRAN/faster-whisper/master/LICENSE",
+    "bytes": 1064,
+    "ok": true
+  },
+  {
+    "name": "Ollama",
+    "url": "https://raw.githubusercontent.com/ollama/ollama/main/LICENSE",
+    "bytes": 1058,
+    "ok": true
+  },
+  {
+    "name": "GGUF-Reranker-card",
+    "url": "https://huggingface.co/ggml-org/Qwen3-Reranker-0.6B-Q8_0-GGUF/raw/main/README.md",
+    "bytes": 540,
+    "ok": true
+  }
+]

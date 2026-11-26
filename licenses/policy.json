@@ -1,0 +1,46 @@
+{
+  "first_party": {
+    "status": "approved",
+    "file": "LICENSE",
+    "spdx": "MIT",
+    "copyright": "Copyright (c) 2026 Queleri",
+    "sha256": "f4aacf19f0c334abc015380ffee6c274994e15b7a22815d6841e978637f448d3",
+    "scope": "Voxen source code and assets the owner has authority to license; third-party components retain their own terms."
+  },
+  "publication_blockers": [
+    "NVIDIA CUDA 12.8.0/13.0.0 SDK publisher acceptance and fulfillment of distribution requirements must be confirmed; see REDISTRIBUTION_REVIEW.md. No agreement was accepted on behalf of the owner."
+  ],
+  "excluded_distributions": [
+    "artifact_tool_v2",
+    "PyInstaller",
+    "CairoSVG",
+    "pandas",
+    "openpyxl",
+    "reportlab",
+    "python-pptx",
+    "pypdfium2",
+    "av",
+    "lxml",
+    "python-docx"
+  ],
+  "runtime_policy": "Only the exact files listed in runtime-files.json may enter the portable archive.",
+  "excluded_runtime_files": [
+    "python/Lib/site-packages/ctranslate2/cudnn64_9.dll",
+    "python/Lib/site-packages/lxml/isoschematron/__init__.py",
+    "python/Lib/site-packages/lxml/isoschematron/resources/rng/iso-schematron.rng",
+    "python/Lib/site-packages/lxml/isoschematron/resources/xsl/RNG2Schtrn.xsl",
+    "python/Lib/site-packages/lxml/isoschematron/resources/xsl/XSD2Schtrn.xsl",
+    "python/Lib/site-packages/lxml/isoschematron/resources/xsl/iso-schematron-xslt1/iso_abstract_expand.xsl",
+    "python/Lib/site-packages/lxml/isoschematron/resources/xsl/iso-schematron-xslt1/iso_dsdl_include.xsl",
+    "python/Lib/site-packages/lxml/isoschematron/resources/xsl/iso-schematron-xslt1/iso_schematron_message.xsl",
+    "python/Lib/site-packages/lxml/isoschematron/resources/xsl/iso-schematron-xslt1/iso_schematron_skeleton_for_xslt1.xsl",
+    "python/Lib/site-packages/lxml/isoschematron/resources/xsl/iso-schematron-xslt1/iso_svrl_for_xslt1.xsl",
+    "python/Lib/site-packages/lxml/isoschematron/resources/xsl/iso-schematron-xslt1/readme.txt"
+  ],
+  "native_download_alternative": "Requires separately verified official download rights, pinned hashes and testing. Moving a component to a downloader is not treated as a licensing waiver.",
+  "source_distribution": {
+    "status": "reviewed-owned-source-only",
+    "publication_blockers": [],
+    "basis": "Allowlisted owned Python/React/build/test sources plus required third-party notices only. No vendored dependency source or native binaries. Dependencies must be acquired separately under their own terms."
+  }
+}

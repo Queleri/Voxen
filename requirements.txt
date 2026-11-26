@@ -1,0 +1,8 @@
+# Direct application dependencies; install the hash-locked closure with requirements.lock.txt.
+pywebview==6.2.1
+PyAudioWPatch==0.2.12.8
+Pillow==12.3.0
+numpy==2.5.3
+faster-whisper==1.2.1
+pypdf==6.17.0
+defusedxml==0.7.1

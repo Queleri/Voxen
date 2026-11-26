@@ -1,0 +1,17 @@
+{
+  "original:core.py": "8a9e2783d7e516c99a6cbd6ebc88019c93bd459a0b89d7f368fc49b2bd06993a",
+  "original:session_local.py": "be732806416fb4793cea2d552b7a05f4007109e003a69a7517e51b60dad389d9",
+  "original:audio_local.py": "032e0df84c6c204efcc77889c908d3a42b2148fd50aa68e2d0b5faf288b67b44",
+  "original:cloud_groq.py": "4b8b2121db56a646a2b0ea4fcf1b1d1b6d266f7018484cb5c799dad1739bb611",
+  "original:retrieval_local.py": "4375e768c942df1dc862382c24500bc30f72535a6d7066230ec50072480974cc",
+  "original:secret_store.py": "9bdfa3c4da72b31e08659e77cf1eb74a8e6ca5525de3ff48100d222d5e33cb22",
+  "original:global_hotkey.py": "e2b48282672ff6409bb8409f89d2efb34715a6b1939bfe7793dc83d2f16ff0e3",
+  "original:windows_ocr.py": "fa9d6e3bb38cb7a94edfcfb0237b268a561687cea60430fd51473b89fd7fbf96",
+  "original:enqueue_question": "8174427bd81a409f650610484512e98b45e270665d026f46af8f74f0f1831ca3",
+  "original:process_next": "6eadc00c85cac22ec60a03873127542c677e0280471f16b10238d7525b7c0884",
+  "original:stop": "65c307d69f2a03860f67176dd147f25b3c52138190e7808cbe4a59492c79f1f4",
+  "original:on_detected_question": "0b4dba0406362a72e63aaca9d41cc8b659e9b914d51a0375591eba78d22a0d1e",
+  "original:answer_on_hotkey": "8cb39ec6488f13797eedea8145962c04e5f1792d3e5a6b9fa9307f39816b6cdd",
+  "original:rescue_audio_hotkey": "a7a5136e7ccbadf9ec1108e4b30d5ae6b51f40be51c5fc84cc5c3be60909f777",
+  "original:force_answer_hotkey": "b64dae9de93893b1a93ca46647e5ad9f0067ecda815a55e88933b14cc5a14153"
+}

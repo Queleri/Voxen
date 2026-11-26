@@ -1,0 +1,28 @@
+/* Keep the existing palette and controls; make action groups readable. */
+.button { min-height:32px; }
+.button:active:not(:disabled) { background:var(--selected); }
+.button.primary:active:not(:disabled) { background:var(--accent-hover); }
+.button:disabled:hover { background:var(--raised); }
+.button.primary:disabled:hover { background:var(--accent); }
+.app-shell { min-height:0; }
+.sidebar { min-height:0; overflow-y:auto; }
+.modal { max-height:calc(100dvh - 48px); overflow:auto; }
+.modal-actions { gap:8px; flex-wrap:wrap; }
+.modal > .button + .button { margin-inline-start:8px; }
+.editor-heading > div:first-child { min-width:0; flex:1; }
+.editor-heading h2 { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.form-section p { overflow-wrap:anywhere; }
+.session-controls { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.session-controls .button { white-space:normal; }
+.maintenance-action { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:20px; align-items:center; }
+.maintenance-action h3 { font-size:12px; font-weight:500; }
+.maintenance-action p { color:var(--muted); font-size:12px; margin-top:5px; }
+.maintenance-folders { margin-top:20px; padding-top:16px; border-top:1px solid var(--line); }
+.maintenance-folders > p { color:var(--muted); font-size:12px; margin-bottom:10px; }
+.folder-actions { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; max-width:560px; }
+.folder-actions .button { min-width:0; white-space:normal; }
+@media(max-width:900px) {
+  .maintenance-action { grid-template-columns:1fr; gap:12px; }
+  .maintenance-action > .button { justify-self:start; max-width:100%; white-space:normal; }
+  .folder-actions { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}

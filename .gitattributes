@@ -1,0 +1,6 @@
+# Preserve the reviewed bytes, including license and dependency SHA-256 inputs.
+# Git may still display text diffs; this prevents checkout/EOL conversion.
+* -text
+*.png binary
+*.ico binary
+*.wav binary

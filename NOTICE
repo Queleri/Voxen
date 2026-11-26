@@ -1,0 +1,15 @@
+Voxen 0.5.0
+Copyright (c) 2026 Queleri
+
+Voxen-owned source code and assets the owner may license are provided under the MIT License in LICENSE.
+Third-party components, model weights and external runtimes retain their own copyright and licensing terms.
+MIT does not relicense any NVIDIA/Microsoft SDK, GPL/LGPL/MPL component or other third-party work.
+Full upstream licenses, copyright notices and release-review decisions are indexed in licenses/third-party/INDEX.md.
+
+This software uses the FreeType Project (https://freetype.org) under the FreeType License (FTL).
+Complete FreeType copyright notices and the FTL are preserved in the Pillow vendor license bundle.
+certifi includes Mozilla CA certificate data under MPL-2.0; its unchanged covered source form is included in
+runtime/python/Lib/site-packages/certifi. The complete MPL and original certifi notice are preserved.
+
+NVIDIA and Microsoft binaries, if present in an internal QA package, are governed by their separate terms.
+An internal QA archive is not approval to redistribute unresolved third-party components publicly.
