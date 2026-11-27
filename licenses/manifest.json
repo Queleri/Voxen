@@ -2,12 +2,12 @@
   "version": "0.5.0",
   "files": {
     "licenses/third-party/components.json": {
-      "sha256": "2e9df1df9e6394d07eb5bf44c246a3351e143ee235b87bb96ed1a181190dfa68",
-      "bytes": 302955
+      "sha256": "dd2b7a61904eb95b41626ac05aabdd79eb5dfc6b9c3860c1661ca6496111b548",
+      "bytes": 303186
     },
     "licenses/third-party/INDEX.md": {
-      "sha256": "4eab5ccf2b61f6adfb93be235865192f30ff6d220c622b44d764db7f4e822613",
-      "bytes": 27822
+      "sha256": "1fc0f198bb18d56a70daaff812c25c315c22613f500539a8e9f0fc4970f94bc2",
+      "bytes": 42166
     },
     "licenses/third-party/models/faster-whisper.txt": {
       "sha256": "af6798135e729f8aa6c853936d037dfdea449734d26b8ea6a89805fca758c0d5",
@@ -836,9 +836,9 @@
     "requirements-build.lock.txt": "a8de856283bd161122bed051e7456e8a63e08e935c8b84bd6bc3881e9c44eb91",
     "frontend/pnpm-lock.yaml": "e513f1d2c9cc418cfe92703a36fa014a4387bc9d9774281c9aea507fa7358f1d",
     "frontend/package.json": "729fde743af562b5e5b0490507e425045ce1cd602685bfcd9b21634a918bcc13",
-    "licenses/runtime-files.json": "62f8a412ec20ca0cd651c3c7935ade544e7908cababfd79c6d0fef04e25b59b8",
+    "licenses/runtime-files.json": "9ddfb5e914670d7c7657f31f422728ee50fd7c882d2864fb459ce48543a85dbc",
     "licenses/runtime-sources.json": "24ca0224f904376acbdbe51546b5e40872c9b7bdfab50a3a4589b13775c6e941",
-    "tools/runtime_profile.py": "1fb5dbb1b6be208b4144d09846a0a8fe55f1c951904627ef6de1c53aece00894",
+    "tools/runtime_profile.py": "f1d3d94816e24207485f67ec4c4c2a0a4169ac4310e514397c4b4f1124e0269a",
     "tools/VoxenLauncher.cs": "a79bf644662a52f2236209c993b2b5879981a27986901b65677cf28c0e8da2d2",
     "tools/prepare_prerequisites.ps1": "68c1e4f17d9a2187a22339fff119f785666fa4bcfa79225af98c84d94b36e68e"
   },
@@ -1297,13 +1297,13 @@
         "licenses/third-party/python/onnxruntime/1/ThirdPartyNotices.txt"
       ],
       "notice_text_available": true,
-      "additional_sources": "Review LGPL/native dependencies separately",
+      "additional_sources": "Exact 1.29.0 CPython 3.13 Windows wheel and its included MIT LICENSE/ThirdPartyNotices verified; preserve all component notices.",
       "commercial_use": "Subject to the linked upstream license; no automatic own-code relicensing",
       "redistribution": "notice-required",
       "publication_status": "cleared-with-conditions",
       "required_conditions": "Retain the complete linked upstream copyright/license/NOTICE. No changes made to the selected upstream code; third-party terms remain separate from Voxen MIT.",
-      "necessary_actions": "No additional action for the unchanged selected files beyond preserving the complete notices.",
-      "review_stage": "5D-2",
+      "necessary_actions": "Three native files and two notice files matched the official hash-locked wheel. Retain MIT and included third-party notices; Microsoft company metadata is not a VC Runtime redistribution grant.",
+      "review_stage": "6D",
       "redistribution_decision": "Permitted subject to stated conditions",
       "source_payload": "notice-only"
     },
@@ -3217,8 +3217,8 @@
       "redistribution": "notice-required",
       "publication_status": "cleared-with-conditions",
       "required_conditions": "Retain the complete linked upstream copyright/license/NOTICE. No changes made to the selected upstream code; third-party terms remain separate from Voxen MIT.",
-      "necessary_actions": "No additional action for the unchanged selected files beyond preserving the complete notices.",
-      "review_stage": "5D-2",
+      "necessary_actions": "Five SDK DLLs and the complete LICENSE/NOTICE were byte-matched to official NuGet Microsoft.Web.WebView2 1.0.3856.49. Preserve those texts; the external browser runtime has separate terms.",
+      "review_stage": "6D",
       "redistribution_decision": "Permitted subject to stated conditions",
       "source_payload": "notice-only"
     },
@@ -5386,8 +5386,8 @@
     },
     {
       "name": "Microsoft Visual C++ runtime DLLs",
-      "version": "14.44.35211.0; three residual vccorlib140.dll copies in Ollama CUDA 12/13 and Vulkan folders",
-      "kind": "native-runtime",
+      "version": "External system prerequisite; no VC/UCRT DLLs exported (includes excluded vccorlib140 14.44.35211.0)",
+      "kind": "external-not-bundled",
       "source": "https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files",
       "license": "Microsoft Visual C++ Runtime Software License Terms",
       "notice_files": [
@@ -5397,13 +5397,13 @@
       "notice_text_available": true,
       "additional_sources": "No general source disclosure; distribution authorization/redistributable-file list must be confirmed.",
       "commercial_use": "Conditional Microsoft redistribution rights.",
-      "redistribution": "blocked-redistribution-authorization",
+      "redistribution": "not-bundled",
       "source_license_document": "https://visualstudio.microsoft.com/wp-content/uploads/2021/09/Visual-C-Runtime-2015-2022-License-1.docx",
-      "publication_status": "review-required",
-      "required_conditions": "The prior not-bundled status omitted vccorlib140.dll. Ordinary VC DLLs are excluded; the three remaining VC WinRT libraries require a separately verified exclusion or redistribution permission.",
-      "necessary_actions": "Perform PE import/delay-load and dynamic-reference inspection, real isolated inference without the three files, and loaded-module inspection. Keep private installed DLLs unchanged; update the public allowlist only after the exclusion is proven and reviewed.",
-      "review_stage": "Deployment QA",
-      "redistribution_decision": "Three residual DLLs remain in the current profile; no publisher redistribution grant is confirmed.",
+      "publication_status": "not-bundled",
+      "required_conditions": "No VC/UCRT runtime DLLs are included in the public file allowlist. Use a separately installed compatible Microsoft runtime; the locally generated NumPy alias is never exported. Preserve the historical notices.",
+      "necessary_actions": "No publisher VC redistribution grant is claimed. Keep restore/export/gate filters aligned and verify every public runtime file. Existing private installations remain unchanged.",
+      "review_stage": "6D",
+      "redistribution_decision": "Not redistributed. Three residual VCCORLIB entries excluded after PE and isolated inference verification; system prerequisites remain external.",
       "source_payload": "notice-only"
     },
     {

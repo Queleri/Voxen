@@ -14,7 +14,8 @@ PUBLIC_DOCS={'README.md','BUILD.md','LICENSES.md','DEPENDENCIES.md','LICENSING.m
 TOP=('Voxen.exe','bootstrap.py','desktop.py','voxen.ico','VERSION')
 SOURCE_TOP=('bootstrap.py','desktop.py','voxen.ico','VERSION','README.md','README.ru.md','ARCHITECTURE.md',
             'SECURITY.md','.gitignore','.gitattributes','requirements.txt','requirements.lock.txt')
-SOURCE_DOCS={'NVIDIA_PUBLISHER_OBLIGATIONS.md','screenshots/profiles.png','screenshots/materials.png','screenshots/overview.png'}
+SOURCE_DOCS={'NVIDIA_PUBLISHER_OBLIGATIONS.md','DEVELOPMENT.md','WINDOWS_ACCEPTANCE.md',
+             'screenshots/profiles.png','screenshots/materials.png','screenshots/overview.png'}
 TOOLS=('build.ps1','deploy.py','deploy.ps1','VoxenLauncher.cs','release.py','package.py','normalize_icon.py','install_shortcut.ps1','audit_runtime.py',
        'check_licenses.py','license_manifest.py','restore_runtime.ps1','restore_runtime.py','runtime_profile.py','prepare_prerequisites.ps1')
 PRIVATE_TESTS={'legacy_support.py','run_legacy.py','run_gui_isolated.py','legacy_smoke.py'}

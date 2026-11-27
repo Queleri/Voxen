@@ -167,9 +167,9 @@ def exercise():
         check('Visible chunk acknowledgement recorded',bool(api._store.get('last_request_to_first_visible_ms','')))
         report['timings']={k:api._store.get(k,'') for k in ('last_request_to_first_visible_ms','last_utterance_to_first_visible_ms','last_request_to_first_chunk_ms','last_generation_total_ms')}
         if args.screen_vision:
-            sx,sy,sw,sh=screen.snapshot()['virtual_screen']
-            tx=sx+(sw//2 if ctypes.windll.user32.GetSystemMetrics(80)>1 else 80)
-            ty=sy+180
+            from tests.native_screen import fixture_origin
+            tx,ty,placement=fixture_origin(screen.snapshot()['virtual_screen'])
+            report['vision_fixture_placement']=placement
             fixture=subprocess.Popen([sys.executable,str(ROOT/'tests'/'ocr_fixture.py'),str(tx),str(ty)],
                                      stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
             try:
@@ -177,12 +177,9 @@ def exercise():
                 selected=api.select_screen_region()
                 check('Vision region selection starts',selected['ok'])
                 wait(lambda:screen.snapshot()['phase']=='selecting',10)
-                time.sleep(2)
-                u=ctypes.windll.user32
-                u.SetCursorPos(tx+20,ty+20);time.sleep(.1);u.mouse_event(2,0,0,0,0)
-                for step in range(1,9):
-                    u.SetCursorPos(tx+20+550*step//8,ty+20+130*step//8);time.sleep(.04)
-                u.mouse_event(4,0,0,0,0)
+                time.sleep(.25)
+                from tests.native_screen import drag_region
+                drag_region(tx+20,ty+20,tx+570,ty+150)
                 wait(lambda:screen.snapshot()['phase'] in ('selected','error'),15)
                 choice=screen.snapshot()
                 check('Vision area chosen',choice['phase']=='selected')
@@ -191,9 +188,13 @@ def exercise():
                 wait(lambda:screen.snapshot()['phase'] in ('done','error'),30)
                 check('Image queued through real bridge',screen.snapshot()['phase']=='done')
                 wait(lambda:len(api._interview.rows)>=2,20)
-                wait(lambda:len(api._interview.rows)>=2 and api._interview.rows[-1]['state'] in ('complete','error'),240)
+                # Production permits 240s for Vision, then OCR/text fallback.
+                # The QA deadline must cover that existing chain, not expire
+                # at the exact instant the first production request times out.
+                wait(lambda:len(api._interview.rows)>=2 and api._interview.rows[-1]['state'] in ('complete','error'),510)
                 vision=dict(api._interview.rows[-1])
-                report['vision']={'state':vision['state'],'answer':vision['answer']}
+                report['vision']={'state':vision['state'],'answer':vision['answer'],
+                                  'fallback_detail':api._store.get('last_cloud_error','')}
                 check('Real local Vision or OCR fallback completed',vision['state']=='complete' and len(vision['answer'])>10)
                 check('Vision answer persisted',any(a['id']==vision['id'] and a['state']=='complete' for a in api.get_interview_history(api._interview.session_id)['data']))
                 screenshot('vision-answer.png')

@@ -9,6 +9,7 @@ import csv
 import hashlib
 import io
 from pathlib import Path
+import re
 
 AUDIO_SHA='60a1d8638f718cbf6d245aed3e5a5aa61c1f822a0b0fe9b48a7c928d47c23909'
 METADATA_SHA='b85622132a43897972924db98e024c0d40dcec19c577b1ee5640f1bc1b59aada'
@@ -16,7 +17,7 @@ VERSION='1.2.1+voxen.1'
 
 def microsoft_runtime(name):
     name=Path(name).name.lower()
-    return name.endswith('.dll') and name.startswith(('msvcp140','vcruntime140','concrt140'))
+    return bool(re.fullmatch(r'(?:msvc[pr]\d+|vcruntime\d+|concrt\d+|vccorlib\d+|mfcm?\d+|vcomp\d+|vcamp\d+|atl\d+).*\.dll|(?:ucrtbase|api-ms-win-crt-.*)\.dll',name))
 
 def omit_microsoft_runtime(runtime):
     """Only the newly restored runtime; user/system DLLs are never removed."""

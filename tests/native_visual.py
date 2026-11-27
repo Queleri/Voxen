@@ -78,12 +78,13 @@ def exercise(window,url,api,out,result_slot):
                         for x in range(icon.width) for y in range(icon.height)]
                 opaque=[(actual,expected) for actual,expected in pixels if actual[3]==expected[3]==255]
                 check('Native icon matches the existing Voxen asset',len(opaque)>100 and all(a==b for a,b in opaque))
-        for route,slug in [('Главная','home'),('Запуск интервью','interview'),('Профили','profiles'),
+        routes=[('Главная','home'),('Запуск интервью','interview'),('Профили','profiles'),
                            ('Материалы','materials'),('Редактор','editor'),('Проверка ответов','chat'),
                            ('Отчёты','reports'),('Стиль ответов','style'),('Модели','models'),
-                           ('Инструменты','tools'),('Настройки','settings')]:
+                           ('Инструменты','tools'),('Настройки','settings')]
+        for route,slug in routes:
             button(route)
-            wait(lambda:js("document.querySelector('.nav-item.active')?.innerText==="+json.dumps(route)))
+            wait(lambda:js("document.querySelector('.nav-item.active')?.textContent.trim()==="+json.dumps(route)))
             time.sleep(.3)
             layout(slug+'-1200')
             screenshot(slug+'-1200.png')
@@ -103,8 +104,13 @@ def exercise(window,url,api,out,result_slot):
         for factor in (1.25,1.5):
             window.native.webview.Invoke(Action(lambda f=factor:setattr(window.native.webview,'ZoomFactor',f)))
             time.sleep(.3)
-            layout('tools-zoom-'+str(factor))
-            screenshot('tools-zoom-'+str(factor)+'.png')
+            for route,slug in routes:
+                button(route)
+                wait(lambda:js("document.querySelector('.nav-item.active')?.textContent.trim()==="+json.dumps(route)))
+                time.sleep(.15)
+                layout(slug+'-zoom-'+str(factor))
+                if slug in ('profiles','interview','models','tools'):
+                    screenshot(slug+'-zoom-'+str(factor)+'.png')
         window.native.webview.Invoke(Action(lambda:setattr(window.native.webview,'ZoomFactor',1.0)))
         if phase!='before':
             from tools.audit_runtime import snapshot

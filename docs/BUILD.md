@@ -8,6 +8,8 @@ Windows x64; .NET Framework C# compiler; официальный CPython 3.13.17 
 
 В исходный Git-репозиторий runtime, AI-веса, данные, EXE и frontend/node_modules не включаются. Сначала установите официальный Microsoft Visual C++ Redistributable x64 14.51.36247 или новее; скрипт проверит его до восстановления runtime. В новой копии только исходников восстановите публичные компоненты (скрипт откажется перезаписывать существующий runtime):
 
+Восстановление Ollama получает в том числе CUDA-компоненты под отдельными условиями. До запуска команды прочитайте [применимые соглашения и обязанности](NVIDIA_PUBLISHER_OBLIGATIONS.md) и самостоятельно решите, допустимо ли их получение/использование для вас. Скрипт не принимает соглашения за пользователя; доступность исходников не разрешает распространение SDK.
+
     powershell.exe -NoProfile -File .\tools\restore_runtime.ps1
     $env:PATH=(Join-Path $PWD 'runtime\node')+';'+$env:PATH
     Push-Location frontend
@@ -30,7 +32,7 @@ Python/NuGet, официальный Tcl/Tk MSI, Node, pnpm и Ollama скачи
 
     .\runtime\python\python.exe -I -B -X utf8 tools\release.py --build-dir .\build --output-dir .\releases\0.5.0
 
-Собственная MIT утверждена; чистые исходники опубликованы. До завершения проверки прав распространения нативных компонентов и приёмки готовой сборки обычная упаковка намеренно останавливается. В описи остаются CUDA и три Microsoft vccorlib140.dll, которые требуют отдельного решения: [LICENSING.md](LICENSING.md). Только для внутреннего QA допустим --qa-candidate; манифест явно помечает такой архив как не готовый к публикации. Обязательные сторонние тексты должны быть полными даже для QA. Набор файлов runtime закрыт licenses/runtime-files.json; лишние инструменты разработчика не экспортируются.
+Собственная MIT утверждена; чистые исходники опубликованы. Обычная публичная упаковка останавливается до решения по CUDA и завершения приёмки: [LICENSING.md](LICENSING.md). Три vccorlib140.dll исключены из публичного runtime profile вместе с остальными VC/UCRT DLL; системный Microsoft Runtime остаётся внешним prerequisite. Локальный NumPy alias не экспортируется. WebView2 SDK и ONNX Runtime сохраняются под их собственными разрешающими лицензиями. Только для внутреннего QA допустим --qa-candidate; манифест явно помечает такой архив как не готовый к публикации. Обязательные сторонние тексты должны быть полными даже для QA. Набор файлов runtime закрыт licenses/runtime-files.json; лишние инструменты разработчика не экспортируются.
 
 Упаковщик принимает только новый каталог внутри releases. Он сразу записывает portable ZIP без моделей, ZIP исходников и release-manifest.json, не создавая вторых распакованных приложений или кодовых баз. Общие файлы backend/bootstrap/иконки проверяются на побайтовое соответствие исходникам. Веса устанавливаются через интерфейс. tools/package.py сохраняет совместимость со старым вызовом того же списка файлов без моделей.
 
@@ -47,7 +49,7 @@ Python/NuGet, официальный Tcl/Tk MSI, Node, pnpm и Ollama скачи
 
 Подготовка создаёт только синтетические материалы, профили и историю и не перезаписывает существующую базу. Следующие команды выполняйте в той же оболочке с установленной QA-переменной. Без неё обычное приложение использует data.
 
-    .\runtime\python\python.exe -B -X utf8 -m unittest tests.test_bridge tests.test_interview tests.test_runtime tests.test_screen tests.test_workspace tests.test_stage5b1 tests.test_models tests.test_release tests.test_qa_isolation tests.test_release_profile tests.test_docx_text
+    .\runtime\python\python.exe -B -X utf8 -m unittest tests.test_bridge tests.test_interview tests.test_runtime tests.test_screen tests.test_workspace tests.test_stage5b1 tests.test_models tests.test_release tests.test_qa_isolation tests.test_release_profile tests.test_docx_text tests.test_deploy
     .\runtime\python\python.exe -B -X utf8 tests\run_engine_regressions.py
 
 Нативные проверки EXE: --smoke, --smoke-screen, --smoke-close, --smoke-workspace, --smoke-models, --smoke-visual вместе с --qa-db <existing-synthetic-database-in-evidence>. Tests и инструменты входят в исходный снимок, не в пользовательский архив. Модельный smoke создаёт отдельные метаданные QA и переиспользует неизменяемые веса через hard links; рабочие веса не переписываются. Тест удаляет только QA config и восстанавливает его по HTTPS. Синтетическая речь и контрольные суммы обработчиков находятся в tests/fixtures.
@@ -60,7 +62,7 @@ tests/run_engine_regressions.py выполняет 105 самостоятель�
 
 Для создания ярлыков desktop/Start Menu используйте tools/install_shortcut.ps1. Целевой путь вычисляется от каталога скрипта, AppUserModelID совпадает с окном. Не создавайте альтернативные EXE и frontend.
 
-Публикация готовой сборки, подпись, проверка на отдельном компьютере, физические DPI и решение по условиям сторонних SDK выполняются отдельно. Сборочные инструменты ничего не публикуют и не выполняют Git-команд.
+Публикация готовой сборки, подпись, проверка на отдельном компьютере, физические DPI и решение по условиям сторонних SDK выполняются отдельно. Сборочные инструменты ничего не публикуют и не изменяют историю Git; build receipt читает commit, статус и tracked inputs. [Порядок разработки и обновления](DEVELOPMENT.md), [приёмка на другом Windows-компьютере](WINDOWS_ACCEPTANCE.md).
 
 MIT LICENSE и SECURITY.md входят в исходники; утверждённый LICENSE, NOTICE, SECURITY.md и полные notices также входят в portable. Матрица components содержит индивидуальные publication_status; unresolved записи нельзя обойти очисткой общего policy списка. cuDNN и неиспользуемые Schematron-ресурсы исключены только из продуктовой описи, build environment может содержать полный официальный wheel.
 

@@ -8,8 +8,7 @@
     "scope": "Voxen source code and assets the owner has authority to license; third-party components retain their own terms."
   },
   "publication_blockers": [
-    "NVIDIA CUDA 12.8.0/13.0.0 SDK publisher acceptance and fulfillment of distribution requirements must be confirmed; see REDISTRIBUTION_REVIEW.md. No agreement was accepted on behalf of the owner.",
-    "Three residual Microsoft vccorlib140.dll files require verified exclusion or publisher redistribution rights; private installed runtime remains unchanged."
+    "NVIDIA CUDA 12.8.0/13.0.0 SDK publisher acceptance and fulfillment of distribution requirements must be confirmed; see REDISTRIBUTION_REVIEW.md. No agreement was accepted on behalf of the owner."
   ],
   "excluded_distributions": [
     "artifact_tool_v2",
@@ -36,7 +35,10 @@
     "python/Lib/site-packages/lxml/isoschematron/resources/xsl/iso-schematron-xslt1/iso_schematron_message.xsl",
     "python/Lib/site-packages/lxml/isoschematron/resources/xsl/iso-schematron-xslt1/iso_schematron_skeleton_for_xslt1.xsl",
     "python/Lib/site-packages/lxml/isoschematron/resources/xsl/iso-schematron-xslt1/iso_svrl_for_xslt1.xsl",
-    "python/Lib/site-packages/lxml/isoschematron/resources/xsl/iso-schematron-xslt1/readme.txt"
+    "python/Lib/site-packages/lxml/isoschematron/resources/xsl/iso-schematron-xslt1/readme.txt",
+    "ollama/lib/ollama/cuda_v12/vccorlib140.dll",
+    "ollama/lib/ollama/cuda_v13/vccorlib140.dll",
+    "ollama/lib/ollama/vulkan/vccorlib140.dll"
   ],
   "native_download_alternative": "Requires separately verified official download rights, pinned hashes and testing. Moving a component to a downloader is not treated as a licensing waiver.",
   "source_distribution": {

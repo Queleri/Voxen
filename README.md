@@ -91,7 +91,9 @@ Pop-Location
 
 Restoration refuses to overwrite an existing runtime. Global Python/npm packages and model weights are not required to compile the application. On first launch, Voxen creates an empty local database and offers model setup. The launcher checks the system Microsoft Runtime before starting Python; it does not install system software automatically. A local NumPy filename alias is created from the installed Microsoft DLL.
 
-Building for your own use does not automatically grant redistribution rights to every downloaded native dependency. Public binary packaging remains blocked. [Full build and isolated-test guide](docs/BUILD.md) · [Distribution status](docs/LICENSING.md). The detailed implementation guides are currently in Russian.
+Building for your own use does not automatically grant redistribution rights to every downloaded native dependency. Public binary packaging remains blocked. The public profile excludes VC/UCRT DLLs, including the former VCCORLIB copies; system prerequisites remain separate. [Full build and isolated-test guide](docs/BUILD.md) · [Distribution status](docs/LICENSING.md). The detailed build guide is currently in Russian.
+
+The [developer workflow](docs/DEVELOPMENT.md) covers isolated tests, verified build receipts and transactional app-only deployment/recovery. Private manifests and rollback copies stay outside Git. The [independent Windows checklist](docs/WINDOWS_ACCEPTANCE.md) separates real monitor scaling from browser zoom and does not claim an unperformed hardware test.
 
 ## Local and cloud models
 

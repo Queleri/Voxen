@@ -17,7 +17,7 @@ The internal 0.5.0 candidate uses the official Ollama 0.33.3 Windows archive pin
 
 The backend DLLs are not themselves NVIDIA cuBLAS libraries; any incorporated SDK portions retain applicable SDK terms. cuDNN is excluded from the candidate. The NVIDIA display driver is installed separately by the user.
 
-Three additional entries, `cuda_v12/vccorlib140.dll`, `cuda_v13/vccorlib140.dll` and `vulkan/vccorlib140.dll`, are **Microsoft** VC WinRT libraries, version 14.44.35211.0, each 339,848 bytes. A backend directory name or an Ollama signature does not grant Microsoft redistribution rights. Their presence contradicts the earlier component-registry description that all Microsoft VC DLLs were excluded. The existing exclusion filters omit the `vccorlib` prefix. These files have not been removed or approved; this additional review must be resolved before binary distribution. See [Microsoft’s redistribution rules](https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files) and [DLL identification](https://learn.microsoft.com/cpp/windows/determining-which-dlls-to-redistribute).
+The three former `vccorlib140.dll` entries are Microsoft libraries, not CUDA components. They have been excluded from the public export profile, restore filters and packaging allowlist. Existing private installations are not trimmed. Their exclusion does not resolve NVIDIA's independent conditions. See the [component distribution status](LICENSING.md).
 
 ## What the CUDA agreements allow
 
@@ -42,6 +42,8 @@ Sections 1.1.2–1.1.3, 1.2 and 1.6–1.7 govern those continuing duties; Supple
 
 ## Why confirmation alone does not unlock this candidate
 
-Publisher acceptance and fulfillment are unconfirmed. The downstream distribution terms must still be finalized, the residual Microsoft libraries resolved, the component registry reconciled, and independent Windows acceptance completed. No blanket “I agree” message changes these technical or legal facts. The packaging gate remains enabled and blocked.
+Publisher acceptance and fulfillment are unconfirmed. The downstream distribution terms must still be finalized and independent Windows acceptance completed. Microsoft runtime exclusion is complete in the public profile, but does not confer NVIDIA rights. No blanket “I agree” message changes these technical or legal facts. The packaging gate remains enabled and blocked.
+
+Before a binary release, the owner must personally record the accepted agreement versions and distribution eligibility, approve the exact SDK file list, preserve its licenses/notices and provide recipients with compatible SDK terms. The owner must also arrange ongoing compliance handling and the written-notification duty. An assistant cannot make those decisions or accept the indemnity and export obligations for the owner. This is a concrete release checklist, not a request to accept anything during source publication.
 
 Alternatives for a separate approved task are: discover compatible user-installed CUDA libraries, use an authorized official component download with explicit consent, or prepare a separately validated package without bundled CUDA portions. A downloader does not waive license duties. CPU/Vulkan changes, GPU-backend changes and SDK removal are not implemented by this documentation update. Questions requiring a different grant should go to NVIDIA using the contact in Supplement 2.5; no correspondence has been sent.

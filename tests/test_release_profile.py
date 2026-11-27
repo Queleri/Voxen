@@ -56,6 +56,45 @@ class ReleaseProfileTests(ReleaseTests):
         for patch in (audio_patch,metadata_patch):
             with self.assertRaisesRegex(ValueError,'Unknown faster-whisper'):patch(b'unknown wheel')
 
+    def test_microsoft_runtime_families_are_excluded_consistently(self):
+        from tools.runtime_profile import microsoft_runtime
+        from tools.check_licenses import FORBIDDEN
+        for name in ('VCCORLIB140.dll','msvcp140.dll','msvcp140-a4c2229.dll',
+                     'vcruntime140_1.dll','concrt140.dll','msvcr120.dll',
+                     'mfc140u.dll','mfcm140.dll','vcomp140.dll','vcamp140.dll',
+                     'atl110.dll','ucrtbase.dll','api-ms-win-crt-runtime-l1-1-0.dll'):
+            with self.subTest(name=name):
+                self.assertTrue(microsoft_runtime(name))
+                self.assertTrue(FORBIDDEN.match(name))
+
+    def test_permissively_licensed_microsoft_components_are_not_blanket_banned(self):
+        from tools.runtime_profile import microsoft_runtime
+        from tools.check_licenses import FORBIDDEN
+        for name in ('Microsoft.Web.WebView2.Core.dll','WebView2Loader.dll',
+                     'onnxruntime.dll','onnxruntime_providers_shared.dll',
+                     'Python.Runtime.dll','vccorlib140.txt'):
+            with self.subTest(name=name):
+                self.assertFalse(microsoft_runtime(name))
+                self.assertFalse(FORBIDDEN.match(name))
+
+    def test_runtime_gate_rejects_a_new_crt_residue_with_a_valid_hash(self):
+        self.approve()
+        for name in ('VCCORLIB140.dll','mfc140u.dll','api-ms-win-crt-runtime-l1-1-0.dll'):
+            file=self.write('runtime/python/'+name,'Synthetic forbidden CRT')
+            self.write('licenses/runtime-files.json',json.dumps({'python/'+name:{
+                'bytes':file.stat().st_size,'sha256':hashlib.sha256(file.read_bytes()).hexdigest()}}))
+            with self.subTest(name=name),self.assertRaisesRegex(ValueError,'private component'):
+                check(self.root,check_runtime=True)
+
+    def test_new_runtime_cleanup_preserves_sdk_and_onnx_files(self):
+        from tools.runtime_profile import omit_microsoft_runtime
+        forbidden=self.write('new-runtime/VCCORLIB140.dll')
+        sdk=self.write('new-runtime/WebView2Loader.dll')
+        onnx=self.write('new-runtime/onnxruntime.dll')
+        omit_microsoft_runtime(self.root/'new-runtime')
+        self.assertFalse(forbidden.exists())
+        self.assertTrue(sdk.exists());self.assertTrue(onnx.exists())
+
     def test_source_only_export_contains_no_native_archive(self):
         self.approve()
         for name,path in release.source(self.root):

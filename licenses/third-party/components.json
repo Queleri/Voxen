@@ -453,13 +453,13 @@
       "licenses/third-party/python/onnxruntime/1/ThirdPartyNotices.txt"
     ],
     "notice_text_available": true,
-    "additional_sources": "Review LGPL/native dependencies separately",
+    "additional_sources": "Exact 1.29.0 CPython 3.13 Windows wheel and its included MIT LICENSE/ThirdPartyNotices verified; preserve all component notices.",
     "commercial_use": "Subject to the linked upstream license; no automatic own-code relicensing",
     "redistribution": "notice-required",
     "publication_status": "cleared-with-conditions",
     "required_conditions": "Retain the complete linked upstream copyright/license/NOTICE. No changes made to the selected upstream code; third-party terms remain separate from Voxen MIT.",
-    "necessary_actions": "No additional action for the unchanged selected files beyond preserving the complete notices.",
-    "review_stage": "5D-2",
+    "necessary_actions": "Three native files and two notice files matched the official hash-locked wheel. Retain MIT and included third-party notices; Microsoft company metadata is not a VC Runtime redistribution grant.",
+    "review_stage": "6D",
     "redistribution_decision": "Permitted subject to stated conditions",
     "source_payload": "notice-only"
   },
@@ -2373,8 +2373,8 @@
     "redistribution": "notice-required",
     "publication_status": "cleared-with-conditions",
     "required_conditions": "Retain the complete linked upstream copyright/license/NOTICE. No changes made to the selected upstream code; third-party terms remain separate from Voxen MIT.",
-    "necessary_actions": "No additional action for the unchanged selected files beyond preserving the complete notices.",
-    "review_stage": "5D-2",
+    "necessary_actions": "Five SDK DLLs and the complete LICENSE/NOTICE were byte-matched to official NuGet Microsoft.Web.WebView2 1.0.3856.49. Preserve those texts; the external browser runtime has separate terms.",
+    "review_stage": "6D",
     "redistribution_decision": "Permitted subject to stated conditions",
     "source_payload": "notice-only"
   },
@@ -4542,8 +4542,8 @@
   },
   {
     "name": "Microsoft Visual C++ runtime DLLs",
-    "version": "14.44.35211.0; three residual vccorlib140.dll copies in Ollama CUDA 12/13 and Vulkan folders",
-    "kind": "native-runtime",
+    "version": "External system prerequisite; no VC/UCRT DLLs exported (includes excluded vccorlib140 14.44.35211.0)",
+    "kind": "external-not-bundled",
     "source": "https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files",
     "license": "Microsoft Visual C++ Runtime Software License Terms",
     "notice_files": [
@@ -4553,13 +4553,13 @@
     "notice_text_available": true,
     "additional_sources": "No general source disclosure; distribution authorization/redistributable-file list must be confirmed.",
     "commercial_use": "Conditional Microsoft redistribution rights.",
-    "redistribution": "blocked-redistribution-authorization",
+    "redistribution": "not-bundled",
     "source_license_document": "https://visualstudio.microsoft.com/wp-content/uploads/2021/09/Visual-C-Runtime-2015-2022-License-1.docx",
-    "publication_status": "review-required",
-    "required_conditions": "The prior not-bundled status omitted vccorlib140.dll. Ordinary VC DLLs are excluded; the three remaining VC WinRT libraries require a separately verified exclusion or redistribution permission.",
-    "necessary_actions": "Perform PE import/delay-load and dynamic-reference inspection, real isolated inference without the three files, and loaded-module inspection. Keep private installed DLLs unchanged; update the public allowlist only after the exclusion is proven and reviewed.",
-    "review_stage": "Deployment QA",
-    "redistribution_decision": "Three residual DLLs remain in the current profile; no publisher redistribution grant is confirmed.",
+    "publication_status": "not-bundled",
+    "required_conditions": "No VC/UCRT runtime DLLs are included in the public file allowlist. Use a separately installed compatible Microsoft runtime; the locally generated NumPy alias is never exported. Preserve the historical notices.",
+    "necessary_actions": "No publisher VC redistribution grant is claimed. Keep restore/export/gate filters aligned and verify every public runtime file. Existing private installations remain unchanged.",
+    "review_stage": "6D",
+    "redistribution_decision": "Not redistributed. Three residual VCCORLIB entries excluded after PE and isolated inference verification; system prerequisites remain external.",
     "source_payload": "notice-only"
   },
   {

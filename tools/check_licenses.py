@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 
 ROOT=Path(__file__).resolve().parents[1]
-FORBIDDEN=re.compile(r'^(?:artifact_tool(?:_v2)?|pyinstaller|cairosvg|customtkinter|av|lxml|python_docx|docx|pandas|reportlab|openpyxl|python_pptx)(?:$|[-.])|^(?:msvcp140|vcruntime140|concrt140).*\.dll$',re.I)
+FORBIDDEN=re.compile(r'^(?:artifact_tool(?:_v2)?|pyinstaller|cairosvg|customtkinter|av|lxml|python_docx|docx|pandas|reportlab|openpyxl|python_pptx)(?:$|[-.])|^(?:msvc[pr]\d+|vcruntime\d+|concrt\d+|vccorlib\d+|mfcm?\d+|vcomp\d+|vcamp\d+|atl\d+).*\.dll$|^(?:ucrtbase|api-ms-win-crt-.*)\.dll$',re.I)
 def digest(path):
     with Path(path).open('rb') as stream:return hashlib.file_digest(stream,'sha256').hexdigest()
 def checked_path(root,name):

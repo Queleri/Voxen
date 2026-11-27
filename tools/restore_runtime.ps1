@@ -3,7 +3,7 @@ $ErrorActionPreference='Stop'
 function Remove-VoxenRestoredCrt([string]$RuntimeRoot){
     $voxenRuntimeBoundary=[IO.Path]::GetFullPath($RuntimeRoot).TrimEnd('\')+'\'
     foreach($voxenCrt in Get-ChildItem -LiteralPath $RuntimeRoot -Filter *.dll -Recurse -File){
-        if($voxenCrt.Name -notmatch '^(msvcp140|vcruntime140|concrt140).*\.dll$'){continue}
+        if($voxenCrt.Name -notmatch '^(msvc[pr]\d+|vcruntime\d+|concrt\d+|vccorlib\d+|mfcm?\d+|vcomp\d+|vcamp\d+|atl\d+).*\.dll$|^(ucrtbase|api-ms-win-crt-.*)\.dll$'){continue}
         $voxenCrtPath=[IO.Path]::GetFullPath($voxenCrt.FullName)
         if(-not $voxenCrtPath.StartsWith($voxenRuntimeBoundary,[StringComparison]::OrdinalIgnoreCase)){throw 'CRT cleanup escaped the new runtime'}
         $voxenCheck=$voxenCrtPath

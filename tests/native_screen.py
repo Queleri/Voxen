@@ -9,6 +9,47 @@ import time
 import traceback
 
 
+def fixture_origin(screen):
+    """Use the available pointer area without releasing another app's clip."""
+    from ctypes import wintypes as w
+    user=ctypes.WinDLL('user32',use_last_error=True)
+    clip=w.RECT()
+    if not user.GetClipCursor(ctypes.byref(clip)):raise ctypes.WinError(ctypes.get_last_error())
+    x,y,width,height=screen
+    additional=user.GetSystemMetrics(80)>1
+    left=x+(width//2 if additional else 80);top=y+180
+    if not(clip.left<=left and left+600<=clip.right and clip.top<=top and top+180<=clip.bottom):
+        left=max(x,clip.left)+80;top=max(y,clip.top)+180;additional=False
+    if left+600>clip.right or top+180>clip.bottom:raise RuntimeError('Pointer clip is too small for a safe QA fixture')
+    return left,top,{'pointer_clip':[clip.left,clip.top,clip.right,clip.bottom],
+                     'additional_monitor_tested':additional,'pointer_clip_changed':False}
+
+
+def drag_region(x1, y1, x2, y2):
+    """Send position/button endpoints together, allowing the overlay to process down."""
+    from ctypes import wintypes as w
+    class Mouse(ctypes.Structure):
+        _fields_=[('x',w.LONG),('y',w.LONG),('data',w.DWORD),('flags',w.DWORD),
+                  ('time',w.DWORD),('extra',ctypes.c_size_t)]
+    class Input(ctypes.Structure):
+        _fields_=[('type',w.DWORD),('mouse',Mouse)]
+    user=ctypes.WinDLL('user32',use_last_error=True)
+    user.SendInput.argtypes=[w.UINT,ctypes.POINTER(Input),ctypes.c_int]
+    user.SendInput.restype=w.UINT
+    left,top,width,height=[user.GetSystemMetrics(n) for n in (76,77,78,79)]
+    events=(Input*2)()
+    for event,(x,y,button) in zip(events,((x1,y1,2),(x2,y2,4))):
+        if not(left<=x<left+width and top<=y<top+height):raise ValueError('QA drag outside virtual desktop')
+        event.type=0
+        event.mouse=Mouse(round((x-left)*65535/(width-1)),round((y-top)*65535/(height-1)),
+                          0,0xC001|button,0,0)
+    if user.SendInput(1,ctypes.pointer(events[0]),ctypes.sizeof(Input))!=1:raise ctypes.WinError(ctypes.get_last_error())
+    time.sleep(.1)
+    if user.SendInput(1,ctypes.pointer(events[1]),ctypes.sizeof(Input))!=1:
+        user.mouse_event(4,0,0,0,0)
+        raise ctypes.WinError(ctypes.get_last_error())
+
+
 def exercise(window, url, api, out, result_slot):
     out.mkdir(parents=True, exist_ok=True)
     report = {'checks': [], 'process_id': os.getpid(), 'device_dpi': None}
@@ -33,14 +74,7 @@ def exercise(window, url, api, out, result_slot):
         raise TimeoutError(f'Screen state did not reach {phase}: {state()}')
 
     def drag(x1, y1, x2, y2):
-        u = ctypes.windll.user32
-        u.SetCursorPos(x1, y1)
-        time.sleep(.1)
-        u.mouse_event(0x0002, 0, 0, 0, 0)
-        for step in range(1, 9):
-            u.SetCursorPos(x1 + (x2-x1)*step//8, y1 + (y2-y1)*step//8)
-            time.sleep(.04)
-        u.mouse_event(0x0004, 0, 0, 0, 0)
+        drag_region(x1,y1,x2,y2)
 
     def key(vk, up=False):
         ctypes.windll.user32.keybd_event(vk, 0, 2 if up else 0, 0)
@@ -80,9 +114,8 @@ def exercise(window, url, api, out, result_slot):
               'get_screen_state', 'select_screen_region', 'cancel_screen_capture',
               'confirm_screen_capture', 'register_screen_hotkey', 'unregister_screen_hotkey')))
 
-        x, y, width, height = initial['virtual_screen']
-        target_x = x + (width // 2 if ctypes.windll.user32.GetSystemMetrics(80) > 1 else 80)
-        target_y = y + 180
+        target_x,target_y,placement=fixture_origin(initial['virtual_screen'])
+        report.update(placement)
         fixture_process = subprocess.Popen([sys.executable, str(Path(__file__).with_name('ocr_fixture.py')),
                                             str(target_x), str(target_y)], stdout=subprocess.PIPE,
                                            stderr=subprocess.PIPE, text=True)
@@ -91,12 +124,15 @@ def exercise(window, url, api, out, result_slot):
 
         check('Start real region selector', api.select_screen_region()['ok'])
         wait_phase({'selecting'})
-        time.sleep(2)
+        time.sleep(.25)
         drag(target_x + 20, target_y + 20, target_x + 570, target_y + 150)
         selected = wait_phase({'selected', 'error'}, 10)
         report['selected_region'] = selected.get('region')
         check('Mouse selection completed', selected['phase'] == 'selected')
-        check('Second monitor coordinates retained', selected['region'][0] >= target_x)
+        expected=(target_x+20,target_y+20,550,130)
+        check('Selected coordinates match the synthetic target',all(abs(a-b)<=2 for a,b in zip(selected['region'],expected)))
+        if placement['additional_monitor_tested']:
+            check('Second monitor coordinates retained',selected['region'][0]>=target_x)
         check('Invalid confirmation token rejected', not api.confirm_screen_capture('bad', 'ocr', False)['ok'])
         check('No screenshot before confirmation', not list(screen.temp_dir.glob('voxen-capture-*.png')))
         confirmed = api.confirm_screen_capture(selected['token'], 'ocr', False)

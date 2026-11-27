@@ -37,8 +37,17 @@ def exercise(window,url,api,out,result_slot):
         r=api.workspace(action,payload or {});check('bridge '+action,r['ok']);return r['data']
     try:
         check('WebView loaded',window.events.loaded.wait(30))
-        duplicate=subprocess.run([str(ROOT/'Voxen.exe'),'--smoke','--qa-db',str(api._store.path)],creationflags=subprocess.CREATE_NO_WINDOW,timeout=20)
-        check('Second EXE instance rejected for same database',duplicate.returncode==1)
+        launcher=ROOT/'Voxen.exe'
+        guarded='--deployment-status'.encode('utf-16le') in launcher.read_bytes()
+        status=subprocess.run([str(launcher),'--deployment-status'],creationflags=subprocess.CREATE_NO_WINDOW,timeout=15) if guarded else None
+        if status is not None and status.returncode==3:
+            # A real launcher now holds the stronger installation-wide mutex.
+            # Query its no-dialog status instead of opening a blocking dialog.
+            check('Second EXE startup denied by installation mutex',True)
+        else:
+            if status is not None:check('Launcher status is healthy',status.returncode==0)
+            duplicate=subprocess.run([str(launcher),'--smoke','--qa-db',str(api._store.path)],creationflags=subprocess.CREATE_NO_WINDOW,timeout=20)
+            check('Second EXE instance rejected for same database',duplicate.returncode==1)
         wait(lambda:js("document.body.innerText.includes('Python · SQLite · Подключено')"))
         # A second EXE process verifies durable data, before further writes.
         marker=out/'persisted.json'

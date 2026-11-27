@@ -79,10 +79,6 @@
     "bytes": 351244680,
     "sha256": "6d93f6bdfbee466d78e3e76c234d639b944ed1d14f57b242fbf1e4b50eb549ce"
   },
-  "ollama/lib/ollama/cuda_v12/vccorlib140.dll": {
-    "bytes": 339848,
-    "sha256": "55aaeeb53d14a476c7f6f0524a8c97dddf8ce67c30a0bd10ff4b4f7c650b621b"
-  },
   "ollama/lib/ollama/cuda_v13/cublas64_13.dll": {
     "bytes": 50285960,
     "sha256": "f72705202b518cca8d9aa5c1a3567827b98f9940ac7d3d7095b32bf34c1e378e"
@@ -94,10 +90,6 @@
   "ollama/lib/ollama/cuda_v13/ggml-cuda.dll": {
     "bytes": 132277128,
     "sha256": "00dff5c7cfc4031f72eb0dc1cdceb5dcbb8dc139b8e95221c53e6bc1b93b51e8"
-  },
-  "ollama/lib/ollama/cuda_v13/vccorlib140.dll": {
-    "bytes": 339848,
-    "sha256": "3e23a7cf8c07fd4697c76c22308baa4163936dfe0e3c1595dfef499ccf410bfd"
   },
   "ollama/lib/ollama/ggml-base.dll": {
     "bytes": 841608,
@@ -210,10 +202,6 @@
   "ollama/lib/ollama/vulkan/ggml-vulkan.dll": {
     "bytes": 53927816,
     "sha256": "b7ef8e6c4d59a25e2473af325339a863f2ca61a7f068bba65777510c2ab82f72"
-  },
-  "ollama/lib/ollama/vulkan/vccorlib140.dll": {
-    "bytes": 339848,
-    "sha256": "b586bae2c1b495ffbe3415af3a0ba03632a3f4cf7f821fbaab8750587687d6a3"
   },
   "ollama/ollama.exe": {
     "bytes": 36912520,
