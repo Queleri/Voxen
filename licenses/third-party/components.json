@@ -4542,8 +4542,8 @@
   },
   {
     "name": "Microsoft Visual C++ runtime DLLs",
-    "version": "14.51.36247.0 (CPython), 14.44.35211.0 (Ollama), 14.40.33810.0 (NumPy); 30 selected DLL copies",
-    "kind": "external-not-bundled",
+    "version": "14.44.35211.0; three residual vccorlib140.dll copies in Ollama CUDA 12/13 and Vulkan folders",
+    "kind": "native-runtime",
     "source": "https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files",
     "license": "Microsoft Visual C++ Runtime Software License Terms",
     "notice_files": [
@@ -4555,11 +4555,11 @@
     "commercial_use": "Conditional Microsoft redistribution rights.",
     "redistribution": "blocked-redistribution-authorization",
     "source_license_document": "https://visualstudio.microsoft.com/wp-content/uploads/2021/09/Visual-C-Runtime-2015-2022-License-1.docx",
-    "publication_status": "not-bundled",
-    "required_conditions": "The end-user VC Runtime EULA grants use, not a general downstream redistribution right. Microsoft limits redistribution to appropriately licensed Visual Studio users under the applicable software license.",
-    "necessary_actions": "Require an installed official Microsoft Visual C++ Redistributable x64 >=14.51.36247.0. Native launcher checks before Python. If missing, offer the Microsoft page; never install silently. NumPy filename alias is copied only from the user system at launch and is excluded from every public archive.",
-    "review_stage": "5D-3",
-    "redistribution_decision": "No Microsoft CRT DLL is redistributed by Voxen. Local runtime remains under Microsoft user terms; no publisher redistribution grant asserted.",
+    "publication_status": "review-required",
+    "required_conditions": "The prior not-bundled status omitted vccorlib140.dll. Ordinary VC DLLs are excluded; the three remaining VC WinRT libraries require a separately verified exclusion or redistribution permission.",
+    "necessary_actions": "Perform PE import/delay-load and dynamic-reference inspection, real isolated inference without the three files, and loaded-module inspection. Keep private installed DLLs unchanged; update the public allowlist only after the exclusion is proven and reviewed.",
+    "review_stage": "Deployment QA",
+    "redistribution_decision": "Three residual DLLs remain in the current profile; no publisher redistribution grant is confirmed.",
     "source_payload": "notice-only"
   },
   {

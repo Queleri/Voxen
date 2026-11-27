@@ -8,7 +8,8 @@
     "scope": "Voxen source code and assets the owner has authority to license; third-party components retain their own terms."
   },
   "publication_blockers": [
-    "NVIDIA CUDA 12.8.0/13.0.0 SDK publisher acceptance and fulfillment of distribution requirements must be confirmed; see REDISTRIBUTION_REVIEW.md. No agreement was accepted on behalf of the owner."
+    "NVIDIA CUDA 12.8.0/13.0.0 SDK publisher acceptance and fulfillment of distribution requirements must be confirmed; see REDISTRIBUTION_REVIEW.md. No agreement was accepted on behalf of the owner.",
+    "Three residual Microsoft vccorlib140.dll files require verified exclusion or publisher redistribution rights; private installed runtime remains unchanged."
   ],
   "excluded_distributions": [
     "artifact_tool_v2",

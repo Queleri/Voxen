@@ -1,7 +1,9 @@
-param([string]$OutputPath,[string]$FrontendOutputPath,[switch]$SkipFrontend)
+param([string]$OutputPath,[string]$FrontendOutputPath,[switch]$SkipFrontend,[string]$RuntimeDir)
 $ErrorActionPreference='Stop'
 $voxenRoot=Split-Path -Parent $PSScriptRoot
-& "$voxenRoot\runtime\python\python.exe" -I -B -X utf8 "$voxenRoot\tools\check_licenses.py"
+if(-not $RuntimeDir){$RuntimeDir=Join-Path $voxenRoot 'runtime'}
+$RuntimeDir=[IO.Path]::GetFullPath($RuntimeDir)
+& "$RuntimeDir\python\python.exe" -I -B -X utf8 "$voxenRoot\tools\check_licenses.py"
 if($LASTEXITCODE -ne 0){throw 'Mandatory license validation failed'}
 if(-not $OutputPath){$OutputPath=Join-Path $voxenRoot 'Voxen.exe'}
 $OutputPath=[IO.Path]::GetFullPath($OutputPath)
@@ -11,16 +13,16 @@ $voxenPackage=Get-Content -LiteralPath (Join-Path $voxenRoot 'frontend\package.j
 if($voxenPackage.version -ne $voxenVersion){throw 'frontend/package.json version must match VERSION'}
 $oldPath=$env:PATH
 try {
-    $env:PATH=(Join-Path $voxenRoot 'runtime\node')+';'+$oldPath
+    $env:PATH=(Join-Path $RuntimeDir 'node')+';'+$oldPath
     if(-not $SkipFrontend){
         Push-Location (Join-Path $voxenRoot 'frontend')
         try {
-            & "$voxenRoot\runtime\node\node.exe" node_modules/typescript/bin/tsc --noEmit
+            & "$RuntimeDir\node\node.exe" node_modules/typescript/bin/tsc --noEmit
             if($LASTEXITCODE -ne 0){throw 'TypeScript check failed'}
             if($FrontendOutputPath){
-                & "$voxenRoot\runtime\node\node.exe" node_modules/vite/bin/vite.js build --outDir $FrontendOutputPath
+                & "$RuntimeDir\node\node.exe" node_modules/vite/bin/vite.js build --outDir $FrontendOutputPath
             }else{
-                & "$voxenRoot\runtime\node\node.exe" node_modules/vite/bin/vite.js build
+                & "$RuntimeDir\node\node.exe" node_modules/vite/bin/vite.js build
             }
             if($LASTEXITCODE -ne 0){throw 'Frontend build failed'}
         } finally {Pop-Location}
@@ -39,5 +41,12 @@ using System.Reflection;
     $compiler=Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
     & $compiler /nologo /target:winexe /platform:x64 "/out:$OutputPath" "/win32icon:$voxenRoot\voxen.ico" /reference:System.Windows.Forms.dll "$voxenRoot\tools\VoxenLauncher.cs" $voxenInfo
     if($LASTEXITCODE -ne 0){throw 'Launcher build failed'}
+    if(Test-Path -LiteralPath (Join-Path $PSScriptRoot 'deploy.py')){
+        $voxenBuildRoot=Split-Path -Parent $OutputPath
+        if((Test-Path -LiteralPath (Join-Path $voxenBuildRoot 'frontend\dist\index.html'))){
+            & "$RuntimeDir\python\python.exe" -I -B -X utf8 (Join-Path $PSScriptRoot 'deploy.py') build-receipt --source $voxenRoot --build $voxenBuildRoot | Out-Null
+            if($LASTEXITCODE -ne 0){throw 'Build receipt failed'}
+        }
+    }
     Write-Output "Built Voxen $voxenVersion : $OutputPath"
 } finally {$env:PATH=$oldPath}

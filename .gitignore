@@ -45,6 +45,8 @@
 !/tools/
 /tools/*
 !/tools/build.ps1
+!/tools/deploy.py
+!/tools/deploy.ps1
 !/tools/VoxenLauncher.cs
 !/tools/release.py
 !/tools/package.py

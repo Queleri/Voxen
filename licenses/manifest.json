@@ -2,8 +2,8 @@
   "version": "0.5.0",
   "files": {
     "licenses/third-party/components.json": {
-      "sha256": "65c41cb2181f1b29c07745872d583311dbc9622edcdf52cd9507f0ea855a6bdc",
-      "bytes": 303044
+      "sha256": "2e9df1df9e6394d07eb5bf44c246a3351e143ee235b87bb96ed1a181190dfa68",
+      "bytes": 302955
     },
     "licenses/third-party/INDEX.md": {
       "sha256": "4eab5ccf2b61f6adfb93be235865192f30ff6d220c622b44d764db7f4e822613",
@@ -839,8 +839,8 @@
     "licenses/runtime-files.json": "62f8a412ec20ca0cd651c3c7935ade544e7908cababfd79c6d0fef04e25b59b8",
     "licenses/runtime-sources.json": "24ca0224f904376acbdbe51546b5e40872c9b7bdfab50a3a4589b13775c6e941",
     "tools/runtime_profile.py": "1fb5dbb1b6be208b4144d09846a0a8fe55f1c951904627ef6de1c53aece00894",
-    "tools/VoxenLauncher.cs": "2f15dfa59dd88764f6ad016474952fdedb7b1872af3f6e3a0c108129b98a3d75",
-    "tools/prepare_prerequisites.ps1": "a57d0bd996a36bcd90a9f063e053d0aabd6d4e1ed806852ee1072567321b2301"
+    "tools/VoxenLauncher.cs": "a79bf644662a52f2236209c993b2b5879981a27986901b65677cf28c0e8da2d2",
+    "tools/prepare_prerequisites.ps1": "68c1e4f17d9a2187a22339fff119f785666fa4bcfa79225af98c84d94b36e68e"
   },
   "components": [
     {
@@ -5386,8 +5386,8 @@
     },
     {
       "name": "Microsoft Visual C++ runtime DLLs",
-      "version": "14.51.36247.0 (CPython), 14.44.35211.0 (Ollama), 14.40.33810.0 (NumPy); 30 selected DLL copies",
-      "kind": "external-not-bundled",
+      "version": "14.44.35211.0; three residual vccorlib140.dll copies in Ollama CUDA 12/13 and Vulkan folders",
+      "kind": "native-runtime",
       "source": "https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files",
       "license": "Microsoft Visual C++ Runtime Software License Terms",
       "notice_files": [
@@ -5399,11 +5399,11 @@
       "commercial_use": "Conditional Microsoft redistribution rights.",
       "redistribution": "blocked-redistribution-authorization",
       "source_license_document": "https://visualstudio.microsoft.com/wp-content/uploads/2021/09/Visual-C-Runtime-2015-2022-License-1.docx",
-      "publication_status": "not-bundled",
-      "required_conditions": "The end-user VC Runtime EULA grants use, not a general downstream redistribution right. Microsoft limits redistribution to appropriately licensed Visual Studio users under the applicable software license.",
-      "necessary_actions": "Require an installed official Microsoft Visual C++ Redistributable x64 >=14.51.36247.0. Native launcher checks before Python. If missing, offer the Microsoft page; never install silently. NumPy filename alias is copied only from the user system at launch and is excluded from every public archive.",
-      "review_stage": "5D-3",
-      "redistribution_decision": "No Microsoft CRT DLL is redistributed by Voxen. Local runtime remains under Microsoft user terms; no publisher redistribution grant asserted.",
+      "publication_status": "review-required",
+      "required_conditions": "The prior not-bundled status omitted vccorlib140.dll. Ordinary VC DLLs are excluded; the three remaining VC WinRT libraries require a separately verified exclusion or redistribution permission.",
+      "necessary_actions": "Perform PE import/delay-load and dynamic-reference inspection, real isolated inference without the three files, and loaded-module inspection. Keep private installed DLLs unchanged; update the public allowlist only after the exclusion is proven and reviewed.",
+      "review_stage": "Deployment QA",
+      "redistribution_decision": "Three residual DLLs remain in the current profile; no publisher redistribution grant is confirmed.",
       "source_payload": "notice-only"
     },
     {
