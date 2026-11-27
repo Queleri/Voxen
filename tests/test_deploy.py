@@ -305,10 +305,31 @@ class DeploymentTests(unittest.TestCase):
             if tag=='after-file-before-journal' and name=='Voxen.exe':
                 (self.target/'data/settings.json').write_bytes(b'{"synthetic":"unexpected new data"}')
         with self.assertRaisesRegex(d.DeploymentError,'Private files changed'):d.apply(self.tx,self.approved,event=change)
-        d.verify_files(self.target,self.baseline)
+        d.verify_files(self.target,{n:v for n,v in self.baseline.items() if n!='Voxen.exe'})
+        self.assertEqual((self.target/'Voxen.exe').read_bytes(),self.new['Voxen.exe'])
         self.assertEqual((self.target/'data/settings.json').read_bytes(),b'{"synthetic":"unexpected new data"}')
         self.assertEqual(self.journal()['phase'],'rollback_failed')
         self.assertTrue((self.target/d.MARKER).exists())
+
+    def test_failure_before_first_replacement_still_keeps_guard_on_failed_recovery(self):
+        self.prepare()
+        def fail(tag,name):
+            if tag=='before-file' and name=='Voxen.exe':raise OSError('Interrupted first replacement')
+        with patch.object(d,'run_probe',side_effect=d.DeploymentError('Baseline probe failed')):
+            with self.assertRaisesRegex(d.DeploymentError,'Baseline probe failed'):
+                d.apply(self.tx,self.approved,event=fail)
+        self.assertEqual(self.journal()['phase'],'rollback_failed')
+        self.assertEqual((self.target/'Voxen.exe').read_bytes(),self.new['Voxen.exe'])
+        self.assertTrue((self.target/d.MARKER).exists())
+        self.assertEqual(d.snapshot(self.target),self.private)
+        d.rollback(self.tx,self.approved,recover=True)
+        self.assert_original()
+
+    def test_recovery_with_missing_launcher_installs_guard_then_restores_baseline(self):
+        self.prepare();self.crash('apply','after-file-before-journal','Voxen.exe')
+        os.replace(self.target/'Voxen.exe',self.tx/'quarantine'/'interrupted-launcher.exe')
+        self.assertEqual(d.rollback(self.tx,self.approved,recover=True)['phase'],'rolled_back')
+        self.assert_original()
 
     def test_manual_rollback_preserves_externally_modified_app_file(self):
         self.prepare();d.apply(self.tx,self.approved)
@@ -390,6 +411,18 @@ time.sleep(60)
         for name in ('folder:stream','con','trailing.','trailing '):
             with self.subTest(name=name),self.assertRaisesRegex(d.DeploymentError,'path component'):
                 d.boundary(self.root/name)
+
+    def test_failed_rollback_probe_keeps_guard_launcher_until_recovery(self):
+        self.prepare()
+        with patch.object(d,'run_probe',side_effect=[d.DeploymentError('New probe failed'),d.DeploymentError('Baseline probe failed')]):
+            with self.assertRaisesRegex(d.DeploymentError,'Baseline probe failed'):d.apply(self.tx,self.approved)
+        self.assertEqual(self.journal()['phase'],'rollback_failed')
+        self.assertTrue((self.target/d.MARKER).exists())
+        self.assertEqual((self.target/'Voxen.exe').read_bytes(),self.new['Voxen.exe'])
+        for name,pin in self.baseline.items():
+            if name!='Voxen.exe':self.assertEqual(d.fingerprint(self.target/name),pin)
+        self.assertEqual(d.snapshot(self.target),self.private)
+        d.rollback(self.tx,self.approved,recover=True);self.assert_original()
 
 
 if __name__ == '__main__':

@@ -301,6 +301,8 @@ def prepare(payload, target, transaction, baseline, provenance, probe, qa_root=N
     if not scope and (provenance.get('kind') != 'git' or not probe.get('native')):
         raise DeploymentError('Live plans require Git provenance and a native probe.')
     before = {app_path(name): value for name, value in baseline.items()}
+    if 'Voxen.exe' not in before:
+        raise DeploymentError('Code-only deployment requires an existing launcher baseline.')
     if len({n.lower() for n in before}) != len(before):
         raise DeploymentError('Case-colliding baseline members.')
     verify_files(target, before)
@@ -519,10 +521,21 @@ def rollback_locked(tx, target, manifest, journal, token, automatic=False, event
     checkpoint(tx, journal, 'rolling_back')
     try:
         verify_files(tx / 'backup', manifest['before'])
-        order = [n for n in reversed(manifest['order']) if n != 'Voxen.exe'] + ['Voxen.exe']
+        executable = member(target, 'Voxen.exe')
+        current = (getattr(release_gate, 'fingerprint', None) if release_gate else fingerprint(executable))
+        if current != manifest['after']['Voxen.exe']:
+            if current not in (None, manifest['before']['Voxen.exe']) and not automatic:
+                raise DeploymentError('App file changed outside this transaction: Voxen.exe')
+            guard = tx / 'staged' / 'Voxen.exe'
+            if fingerprint(guard) != manifest['after']['Voxen.exe']:
+                raise DeploymentError('Staged launch guard is corrupt.')
+            if executable.exists():
+                os.replace(executable, tx / 'quarantine' / (uuid.uuid4().hex + '-launcher.exe'))
+            replace(guard, executable, manifest['id'])
+        # Keep the new guard until the restored backend has passed native QA.
+        # A pre-deployment launcher may not understand the persistent marker.
+        order = [n for n in reversed(manifest['order']) if n != 'Voxen.exe']
         for name in order:
-            if name == 'Voxen.exe' and release_gate:
-                release_gate()
             path = member(target, name)
             old = manifest['before'].get(name)
             now = fingerprint(path)
@@ -543,7 +556,7 @@ def rollback_locked(tx, target, manifest, journal, token, automatic=False, event
                 replace(member(tx / 'backup', name), path, manifest['id'])
             if event:
                 event('rollback-file', name)
-        verify_files(target, manifest['before'])
+        verify_files(target, {n:v for n,v in manifest['before'].items() if n != 'Voxen.exe'})
         for name in set(manifest['after']) - set(manifest['before']):
             if member(target, name).exists():
                 raise DeploymentError('New app member remained after rollback: ' + name)
@@ -553,6 +566,20 @@ def rollback_locked(tx, target, manifest, journal, token, automatic=False, event
         verify_runtime(target, manifest['runtime'])
         if snapshot(target) != expected_private:
             raise DeploymentError('Private files changed; they were NOT restored or overwritten.')
+        # Only after verification may an unaware old launcher return. If its
+        # installation fails, preserve the guarded launcher or an absent path,
+        # rather than exposing an unverified mixed installation.
+        executable = member(target, 'Voxen.exe')
+        temporary = executable.with_name('.voxen-' + manifest['id'] + '-Voxen.exe.tmp')
+        if temporary.exists():
+            os.replace(temporary, tx / 'quarantine' / (uuid.uuid4().hex + '.partial'))
+        if fingerprint(executable) != manifest['before']['Voxen.exe']:
+            if executable.exists():
+                os.replace(executable, tx / 'quarantine' / (uuid.uuid4().hex + '-launcher.exe'))
+            replace(tx / 'backup' / 'Voxen.exe', executable, manifest['id'])
+        if event:
+            event('rollback-file', 'Voxen.exe')
+        verify_files(target, manifest['before'])
         checkpoint(tx, journal, 'rolled_back', private_files_unchanged=True)
         unmark(target, manifest)
         return journal
